@@ -144,8 +144,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Player
   _maxHp: 100
-  _walkSpeed: 10
-  _runSpeed: 15
+  _walkSpeed: 8
+  _runSpeed: 12
   _crouchSpeed: 5
   changeSpeedRatio: 5
   movementState: 0
@@ -164,7 +164,7 @@ MonoBehaviour:
   maxStamina: 100
   recoveryDelay: 0.5
   staminaRecoveryRate: 20
-  sprintDrainRate: 33
+  sprintDrainRate: 20
   noiseProgressRatio: 0.1
   noiseRangeRatio: 0.2
   walkMultRatio: 2
@@ -273,9 +273,9 @@ MonoBehaviour:
   items: []
   droppedItemPrefab: {fileID: 8663199620455280689, guid: 1ae8de66d9d41da4496a4f15272ced05, type: 3}
   dropPoint: {fileID: 2586667862116915741}
-  pistolAmmo: 60
-  rifleAmmo: 60
-  sniperAmmo: 60
+  pistolAmmo: 0
+  rifleAmmo: 0
+  sniperAmmo: 0
 --- !u!143 &5504470693999676696
 CharacterController:
   m_ObjectHideFlags: 0

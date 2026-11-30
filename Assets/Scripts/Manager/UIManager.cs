@@ -73,9 +73,6 @@ public class UIManager : MonoBehaviour
         player._interact.OnNoInteractableInRange += HideInteractIndicator;
         player._itemHandler.OnWeaponAmmoChange += UpdateWeaponAmmo;
 
-        GameManager.OnWin += ShowWinScreen;
-        GameManager.OnLose += ShowLoseScreen;
-
         SceneManager.sceneLoaded += OnSceneLoad;
         Initialize();
     }

@@ -12,11 +12,12 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 416e8872961ee04498533883db055e81, type: 3}
   m_Name: Walker
   m_EditorClassIdentifier: Assembly-CSharp::ZombieData
-  hp: 10
+  minHp: 10
+  maxHp: 20
   moveSpeed: 10
   runSpeed: 9
   visionDetectionAngle: 120
-  visionDetectionRange: 10
+  visionDetectionRange: 15
   roamingDistance: 5
   attackRange: 3
   attackHitbox: 5

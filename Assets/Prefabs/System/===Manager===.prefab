@@ -8302,7 +8302,7 @@ MonoBehaviour:
   playerRoot: {fileID: 3591330593498673744}
   hpBar_image: {fileID: 4943987267056064995}
   hpBarFollow_image: {fileID: 6235846801382948936}
-  barLerpSpeed: 1
+  barLerpSpeed: 0.25
   staminaBar_image: {fileID: 4122392108800186001}
   movementState_image: {fileID: 3246741289849748448}
   inventorySlots:

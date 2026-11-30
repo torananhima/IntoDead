@@ -103,7 +103,6 @@ public class Character : MonoBehaviour
     {
         if (isDead) return;
         isDead = true;
-        Debug.Log(gameObject.name + " is dead.");
         hurtbox.gameObject.SetActive(false);
 
         if (!isDead) SoundManager.Instance.PlaySFX(deathAudio, transform.position);
@@ -111,7 +110,6 @@ public class Character : MonoBehaviour
 
     public virtual void TakeDamage(int damageTaken)
     {
-        Debug.Log(gameObject.name + " takes " + damageTaken + " damages");
         if (isDead || damageTaken <= 0)
             return;
 

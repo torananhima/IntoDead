@@ -3,7 +3,9 @@ using UnityEngine;
 [CreateAssetMenu(fileName = "ZombieData", menuName = "ZombieData")]
 public class ZombieData : ScriptableObject
 {
-    public int hp = 10;
+    public int hp => Random.Range(minHp, maxHp);
+    public int minHp = 10;
+    public int maxHp = 20;
     public int moveSpeed = 3;
     public int runSpeed = 9;
     public float visionDetectionAngle = 60f;

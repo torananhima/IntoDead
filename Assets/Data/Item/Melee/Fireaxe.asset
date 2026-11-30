@@ -21,7 +21,7 @@ MonoBehaviour:
   maxStackSize: 0
   damage: 25
   attackRange: 2.5
-  hitboxRadius: 6
+  hitboxRadius: 3
   attackAngle: 120
   attackCooldown: 1
   attackLayer:
