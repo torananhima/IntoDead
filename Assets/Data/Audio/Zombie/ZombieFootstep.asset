@@ -12,6 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68134a03a70fb334d8ffb1df40d6b77b, type: 3}
   m_Name: ZombieFootstep
   m_EditorClassIdentifier: Assembly-CSharp::AudioData
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: dcfc7dfb0dfd04a50a68e5c5d29e67c0, type: 3}
+  - {fileID: 8300000, guid: 80e9f3f626b53418ebb33bcc0bf2e7fd, type: 3}
   volume: 1
   pitch: 1

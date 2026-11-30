@@ -7,9 +7,6 @@ using UnityEngine.UI;
 public class PauseManager : MonoBehaviour
 {
     [SerializeField] GameObject pauseMenu;
-    [SerializeField] GameObject loadingScene;
-    [SerializeField] Image loading_fill;
-    [SerializeField] TMP_Text loading_text;
     public static PauseManager Instance;
     private GameManager gameManager;
     private void Awake()
@@ -27,7 +24,6 @@ public class PauseManager : MonoBehaviour
     {
         gameManager = GameManager.GetInstance();
         pauseMenu.SetActive(false);
-        loadingScene.SetActive(false);
 
     }
     private void OnEnable()
@@ -60,31 +56,14 @@ public class PauseManager : MonoBehaviour
     }
     public void Restart()
     {
-        StartCoroutine(LoadSceneSequence(SceneManager.GetActiveScene().buildIndex));
+        gameManager.Restart();
     }
     public void ReturnToMainMenu()
     {
-        StartCoroutine(LoadSceneSequence(0));
+        gameManager.ReturnToMainMenu();
     }
-    private IEnumerator LoadSceneSequence(int buildIndex)
+    public void LoadScene(int buildIndex)
     {
-        loadingScene.SetActive(true);
-        float progress = 0;
-        AsyncOperation operation = SceneManager.LoadSceneAsync(buildIndex);
-
-        operation.allowSceneActivation = false;
-        while (!operation.isDone)
-        {
-            progress = Mathf.Clamp01(operation.progress / 0.9f);
-            loading_text.text = Mathf.Round(progress * 100f) + "%";
-            loading_fill.fillAmount = progress / 1;
-            if (progress >= 0.9f)
-            {
-                operation.allowSceneActivation = true;
-            }
-
-            yield return null;
-        }
+        gameManager.LoadNextLevel(buildIndex);
     }
-
 }

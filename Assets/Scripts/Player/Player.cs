@@ -39,6 +39,7 @@ public class Player : Character
     public PlayerInteract _interact { get; private set; }
     public PlayerMovement _movement { get; private set; }
     public ItemUseHandler _itemHandler { get; private set; }
+    private Camera mainCam;
 
     private void Awake()
     {
@@ -48,6 +49,8 @@ public class Player : Character
         _interact = GetComponent<PlayerInteract>();
         _movement = GetComponent<PlayerMovement>();
         _itemHandler = GetComponent<ItemUseHandler>();
+
+        mainCam = Camera.main;
     }
 
     protected override void Start()
@@ -58,6 +61,7 @@ public class Player : Character
         StartCoroutine(HandleMovement());
 
         StartCoroutine(HandleStamina());
+        PlayerContext.Load(this);
     }
 
     private void OnEnable()
@@ -71,13 +75,20 @@ public class Player : Character
         GameManager.OnPaused -= OnPause;
         GameManager.OnUnPaused -= OnUnPause;
     }
+
+    public void LoadHealthData(int hpLeft)
+    {
+        hp = hpLeft;
+        UIManager.instance.UpdateHpBar(hp, maxHp);
+    }
     protected override void Update()
     {
         base.Update();
         if (moveNoiseProgress >= 1f)
         {
             moveNoiseProgress = 0;
-            NoiseSystem.GetInstance().NoiseOccur(NoiseSource.Player, transform.position, moveSpeed * GetNoiseRnage(movementState));
+            NoiseSystem.GetInstance().NoiseOccur(NoiseSource.Player, transform.position, moveSpeed * GetNoiseRange(movementState));
+            SoundManager.Instance.PlaySFX(footstepAudio);
             Debug.Log("Noise occur");
         }
         currentVelocity = _movement._controller.velocity.magnitude;
@@ -103,21 +114,22 @@ public class Player : Character
         {
             if (_input.MoveInput != Vector2.zero) moveNoiseProgress += moveSpeed * noiseProgressRatio * Time.deltaTime;
             _movement.Move(_input.MoveInput, moveSpeed);
-            _movement.Look(_input.MousePos);
+            LookAtMouse();
 
-            //if (_input.MoveInput == Vector2.zero)
-            //{
-            //    timer += Time.deltaTime;
-            //    if (timer >= 0.1f)
-            //    {
-            //        _movement.ResetMovementState();
-            //    }
-            //}
-            //else
-            //{
-            //    timer = 0;
-            //}
             yield return null;
+        }
+    }
+
+    private void LookAtMouse()
+    {
+        Ray ray = mainCam.ScreenPointToRay(_input.MousePos);
+
+        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+
+        if (groundPlane.Raycast(ray, out float distance))
+        {
+            Vector3 targetPosition = ray.GetPoint(distance);
+            _movement.Look(targetPosition);
         }
     }
 
@@ -158,7 +170,13 @@ public class Player : Character
         }
     }
 
-    private float GetNoiseRnage(MovementType movementType)
+    protected override void Dead()
+    {
+        base.Dead();
+        GameManager.GetInstance().Lose();
+    }
+
+    private float GetNoiseRange(MovementType movementType)
     {
         switch (movementType)
         {

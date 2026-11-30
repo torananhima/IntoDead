@@ -52,39 +52,46 @@ public class ZombieInvestigateState : ZombieState
     }
     public override void OnHeardNoise(Vector3 noisePos)
     {
+        this.noisePos = agent.destination;
+
         agent.SetDestination(noisePos);
         investigateTimer = 10f;
-        noisePos = agent.destination;
         SetDelay();
     }
 
     private void SetRandomRoamingDestination()
     {
-        bool noWall = false;
-        Vector3 newRoamingPos = noisePos;
         float distance = zombie.roamingDistance;
-        int attempt = 0;
-        while (!noWall || attempt > 20)
+        Vector3 newRoamingPos = noisePos;
+        bool foundPosition = false;
+
+        for (int attempt = 0; attempt < 20; attempt++)
         {
             Vector2 randomPos = Random.insideUnitCircle * distance;
 
-            newRoamingPos.x += randomPos.x;
-            newRoamingPos.z += randomPos.y;
-            if (zombie.IsThereWall(newRoamingPos))
+            Vector3 candidate = noisePos + new Vector3(
+                randomPos.x,
+                0f,
+                randomPos.y
+            );
+
+            if (!zombie.IsThereWall(candidate) && NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas))
             {
-                newRoamingPos = noisePos;
+                newRoamingPos = candidate;
+                foundPosition = true;
+                break;
             }
-            else
+
+            if (attempt >= 10)
             {
-                noWall = true;
-            }
-            attempt++;
-            if (attempt > 10)
-            {
-                distance /= 2;
+                distance *= 0.5f;
             }
         }
-        agent.SetDestination(newRoamingPos);
+
+        if (foundPosition)
+        {
+            agent.SetDestination(newRoamingPos);
+        }
     }
 
     private void SetDelay()

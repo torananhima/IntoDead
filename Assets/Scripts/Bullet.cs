@@ -6,6 +6,9 @@ public class Bullet : MonoBehaviour, IPoolable
     [Header("Settings")]
     [SerializeField] private float speed = 10f;
     [SerializeField] private float lifetime = 5f;
+    [Header("Collide")]
+    [SerializeField] private float raycastRange;
+    [SerializeField] private LayerMask raycastMask;
 
     private Vector3 direction;
     private int damage;
@@ -20,6 +23,7 @@ public class Bullet : MonoBehaviour, IPoolable
         lifeTimer = lifetime;
         initialized = direction.sqrMagnitude > 0f;
 
+        transform.rotation = Quaternion.LookRotation(direction);
         if (initialized)
             transform.forward = direction;
     }
@@ -35,6 +39,12 @@ public class Bullet : MonoBehaviour, IPoolable
 
         if (lifeTimer <= 0f)
             Despawn();
+        
+        if(Physics.Raycast(transform.position, transform.forward, out RaycastHit hitInfo, raycastRange, raycastMask, QueryTriggerInteraction.Collide))
+        {
+            Detect(hitInfo.collider);
+        }
+        
     }
 
     private void OnTriggerEnter(Collider other)
@@ -42,8 +52,12 @@ public class Bullet : MonoBehaviour, IPoolable
         if (!initialized)
             return;
 
-        // Check whether the collider belongs to a zombie.
-        Zombie enemy = other.GetComponentInParent<Zombie>();
+        Detect(other);
+    }
+
+    private void Detect(Collider col)
+    {
+        Zombie enemy = col.GetComponentInParent<Zombie>();
 
         if (enemy != null)
         {
@@ -52,8 +66,7 @@ public class Bullet : MonoBehaviour, IPoolable
             return;
         }
 
-        // Otherwise, check for environment collision.
-        if (other.CompareTag("Environment"))
+        if (col.CompareTag("Environment"))
         {
             Despawn();
         }

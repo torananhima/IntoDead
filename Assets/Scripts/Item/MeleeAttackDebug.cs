@@ -10,9 +10,12 @@ public class MeleeAttackDebug : MonoBehaviour
 
     private Vector3 attackDirection;
 
-    public void UpdateAttackDirection(Vector3 direction)
+    public void Initialize(Vector3 direction, float attackRange, float hitboxRadius, float attackAngle)
     {
         attackDirection = direction.normalized;
+        this.attackRange = attackRange;
+        this.hitboxRadius = hitboxRadius;
+        this.attackAngle = attackAngle;
     }
 
     private void OnDrawGizmos()

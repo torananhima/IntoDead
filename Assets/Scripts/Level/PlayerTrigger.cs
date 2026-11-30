@@ -5,7 +5,7 @@ public abstract class PlayerTrigger : MonoBehaviour
 {
     [SerializeField] bool isDrawGizmo;
     [SerializeField] protected bool isOnce;
-    protected BoxCollider triggerCol;
+    [SerializeField] protected BoxCollider triggerCol;
     private void Start()
     {
         triggerCol = GetComponent<BoxCollider>();

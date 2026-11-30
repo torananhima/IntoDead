@@ -12,6 +12,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 68134a03a70fb334d8ffb1df40d6b77b, type: 3}
   m_Name: ZombieHurt
   m_EditorClassIdentifier: Assembly-CSharp::AudioData
-  clips: []
+  clips:
+  - {fileID: 8300000, guid: 85ab22c5a2fc24a6cbc2497bfb42c8de, type: 3}
   volume: 1
   pitch: 1

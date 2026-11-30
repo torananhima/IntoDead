@@ -19,7 +19,9 @@ public class Character : MonoBehaviour
     protected float newSpeed;
     protected float currentVelocity;
     [SerializeField] protected MovementType movementState;
-    
+    [SerializeField] GameObject bloodParticle;
+    [SerializeField] Hurtbox hurtbox;
+
     [Header("Audio")]
     [SerializeField] protected AudioData footstepAudio;
     [SerializeField] protected AudioData hurtAudio;
@@ -82,6 +84,14 @@ public class Character : MonoBehaviour
     {
         _currentHp = maxHp;
         isDead = false;
+        if(hurtbox == null)
+        {
+            hurtbox = GetComponentInChildren<Hurtbox>();
+        }
+        if(hurtbox != null)
+        {
+            hurtbox.gameObject.SetActive(true);
+        }
     }
 
     protected virtual void Update()
@@ -94,6 +104,8 @@ public class Character : MonoBehaviour
         if (isDead) return;
         isDead = true;
         Debug.Log(gameObject.name + " is dead.");
+        hurtbox.gameObject.SetActive(false);
+
         if (!isDead) SoundManager.Instance.PlaySFX(deathAudio, transform.position);
     }
 
@@ -103,6 +115,7 @@ public class Character : MonoBehaviour
         if (isDead || damageTaken <= 0)
             return;
 
+        ObjectPoolManager.Instance.Spawn(bloodParticle, transform.position, Quaternion.identity);
         hp -= damageTaken;
         if (!isDead) SoundManager.Instance.PlaySFX(hurtAudio, transform.position);
     }

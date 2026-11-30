@@ -27,4 +27,4 @@ MonoBehaviour:
   attackLayer:
     serializedVersion: 2
     m_Bits: 512
-  noiseRadius: 8
+  noiseRadius: 12
