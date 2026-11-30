@@ -1,4 +1,5 @@
 using UnityEngine;
+using static Unity.VisualScripting.Member;
 
 public class SoundManager : MonoBehaviour
 {
@@ -31,6 +32,8 @@ public class SoundManager : MonoBehaviour
         if (clip == null)
             return;
 
+        sfxSource.volume = audioData.Volume;
+        sfxSource.pitch = audioData.Pitch;
         sfxSource.PlayOneShot(clip, audioData.Volume);
     }
 
@@ -43,7 +46,8 @@ public class SoundManager : MonoBehaviour
 
         if (clip == null)
             return;
-
+        source.volume = audioData.Volume;
+        source.pitch = audioData.Pitch;
         source.PlayOneShot(clip, audioData.Volume);
     }
 
@@ -60,7 +64,11 @@ public class SoundManager : MonoBehaviour
         GameObject sourceObj = ObjectPoolManager.Instance.Spawn(worldSource, position, Quaternion.identity);
         sourceObj.transform.SetParent(transform);
         WorldAudio source = sourceObj.GetComponent<WorldAudio>();
+        AudioSource audioSource = source.GetComponent<AudioSource>();
+        audioSource.volume = audioData.Volume;
+        audioSource.pitch = audioData.Pitch;
         source.Play(clip, audioData.Volume);
+        Debug.Log("Play SFX in world");
     }
 
     public void PlayBGM(AudioData audioData)

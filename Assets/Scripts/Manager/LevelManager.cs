@@ -19,11 +19,6 @@ public class LevelManager : MonoBehaviour
 
     private void Start()
     {
-        containers = FindObjectsByType<WorldContainer>(FindObjectsSortMode.None).ToList();
 
-        foreach (WorldContainer container in containers)
-        {
-            //container.InitializeLoot(true);
-        }
     }
 }

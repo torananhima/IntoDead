@@ -94,9 +94,15 @@ public class PlayerMovement : MonoBehaviour
         player.ChangeMovement(MovementType.Walk);
     }
 
-    public void Look(Vector2 lookInput)
+    public void Look(Vector3 lookInput)
     {
-        Vector2 lookPos = new Vector2(lookInput.x + transform.position.x, lookInput.y + transform.position.z);
-        transform.LookAt(new Vector3(lookPos.x, transform.position.y, lookPos.y));
+        Vector3 direction = lookInput - transform.position;
+
+        direction.y = 0f;
+
+        if (direction.sqrMagnitude > 0.001f)
+        {
+            transform.rotation = Quaternion.LookRotation(direction);
+        }
     }
 }

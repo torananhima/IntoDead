@@ -24,8 +24,8 @@ MonoBehaviour:
   damage: 10
   magazineSize: 30
   fireCooldown: 0.1
-  reloadDuration: 1
-  noiseRadius: 15
+  reloadDuration: 2
+  noiseRadius: 25
   bulletPrefab: {fileID: 4126858333813287010, guid: 951b122fe1804044da3997289bede43f, type: 3}
-  fireAudio: {fileID: 11400000, guid: 3805bb5f070fe1244876c8ad82cf1569, type: 2}
-  reloadAudio: {fileID: 11400000, guid: 636b0e7ebeb4ce347b0c4e583cbf370b, type: 2}
+  fireAudio: {fileID: 11400000, guid: 139bf6164ecf4b54682ac2072be698e7, type: 2}
+  reloadAudio: {fileID: 11400000, guid: c7286da22ca715c469b2e2cf906335b6, type: 2}

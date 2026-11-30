@@ -1,8 +1,12 @@
 using System;
+using System.Collections;
+using System.Collections.Generic;
+using TMPro;
+using Unity.VisualScripting;
 using UnityEngine;
-using UnityEngine.AdaptivePerformance;
 using UnityEngine.InputSystem;
 using UnityEngine.SceneManagement;
+using UnityEngine.UI;
 
 public enum GameState
 {
@@ -10,6 +14,7 @@ public enum GameState
     Paused,
     End
 }
+
 public class GameManager : MonoBehaviour
 {
     public static GameState currentGameState;
@@ -23,7 +28,18 @@ public class GameManager : MonoBehaviour
     public static Action OnUnPaused;
 
     public static Action OnGameEnd;
+
+    public static Action OnWin;
+    public static Action OnLose;
+
+    [SerializeField] GameObject loadingScene;
+    [SerializeField] Image loading_fill;
+    [SerializeField] TMP_Text loading_text;
+
     [SerializeField] InputActionReference pauseInput;
+
+    [SerializeField] List<ItemInstance> playerItems;
+    Coroutine Timer;
     bool wasPressedPause;
 
     public static GameManager GetInstance()
@@ -44,12 +60,22 @@ public class GameManager : MonoBehaviour
         instance = this;
         player = FindAnyObjectByType<Player>().GetComponent<Player>();
 
+        loadingScene.SetActive(false);
         Time.timeScale = 1;
     }
 
-    private void Update()
+    private void Start()
     {
-        gameTimer += Time.deltaTime;
+        Timer = StartCoroutine(GameTimer());
+    }
+
+    IEnumerator GameTimer()
+    {
+        while (true)
+        {
+            gameTimer += Time.deltaTime;
+            yield return null;
+        }
     }
     private void OnEnable()
     {
@@ -118,5 +144,76 @@ public class GameManager : MonoBehaviour
         if (currentGameState == GameState.Gameplay) return;
         ChangeGameState(GameState.Gameplay);
         OnUnPaused?.Invoke();
+    }
+
+    public void Win()
+    {
+        OnWin?.Invoke();
+        OnGameEnd?.Invoke();
+
+        Time.timeScale = 0;
+    }
+    public void Lose()
+    {
+        OnLose?.Invoke();
+        OnGameEnd?.Invoke();
+
+        ShowLoseScreen();
+
+        Time.timeScale = 0;
+    }
+
+    public void ShowWinScreen()
+    {
+        UIManager.instance.ShowWinScreen();
+    }
+
+    public void ShowLoseScreen()
+    {
+        UIManager.instance.ShowLoseScreen();
+    }
+
+    public void Restart()
+    {
+        StartCoroutine(LoadSceneSequence(SceneManager.GetActiveScene().buildIndex));
+    }
+    public void ReturnToMainMenu()
+    {
+        StartCoroutine(LoadSceneSequence(0));
+    }
+    public void LoadNextLevel(int buildIndex)
+    {
+        StartCoroutine(LoadSceneSequence(buildIndex));
+        PlayerInventory inventory = FindFirstObjectByType<PlayerInventory>();
+
+        if (inventory != null)
+        {
+            PlayerInventoryContext.Save(inventory);
+        }
+
+        if(player != null)
+        {
+            PlayerContext.Save(player);
+        }
+    }
+    private IEnumerator LoadSceneSequence(int buildIndex)
+    {
+        loadingScene.SetActive(true);
+        float progress = 0;
+        AsyncOperation operation = SceneManager.LoadSceneAsync(buildIndex);
+
+        operation.allowSceneActivation = false;
+        while (!operation.isDone)
+        {
+            progress = Mathf.Clamp01(operation.progress / 0.9f);
+            loading_text.text = Mathf.Round(progress * 100f) + "%";
+            loading_fill.fillAmount = progress / 1;
+            if (progress >= 0.9f)
+            {
+                operation.allowSceneActivation = true;
+            }
+
+            yield return null;
+        }
     }
 }

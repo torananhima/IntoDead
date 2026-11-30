@@ -117,7 +117,7 @@ namespace GrozaGames.TopDownVision.MonoBehaviours
             Destroy(_circleMesh);
         }
 
-        public void Enable()
+        public void OnEnable()
         {
             enabled = true;
             if (_coneEnabled && _coneGameObject)
@@ -126,7 +126,7 @@ namespace GrozaGames.TopDownVision.MonoBehaviours
                 _circleGameObject.SetActive(true);
         }
 
-        public void Disable()
+        public void OnDisable()
         {
             enabled = false;
             if (_coneEnabled && _coneGameObject)

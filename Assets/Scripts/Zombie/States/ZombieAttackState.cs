@@ -24,7 +24,7 @@ public class ZombieAttackState : ZombieState
             return;
         }
 
-        if (zombie.IsInLineOfSight())
+        if (zombie.IsInLineOfSight() || zombie.IsPlayerInCloseRange())
         {
             Debug.Log("Start chasing");
             zombie.ChangeState(new ZombieChasingState(zombie, agent, player));

@@ -13,6 +13,9 @@ public class Zombie : Character, IPoolable
     [SerializeField, Range(0,360)] private float _visionDetectAngle = 60f;
     [SerializeField, Min(0)] private float _visionDetectRange = 5f;
     [SerializeField] private LayerMask visionObstacle;
+    [Header("Noise")]
+    float noiseProgress;
+    [Min(0)][SerializeField] private float noiseProgressRatio = 0.1f;
 
     [Header("Roaming")]
     [SerializeField] private float _roamingDistance = 2f;
@@ -82,6 +85,7 @@ public class Zombie : Character, IPoolable
     int speedAnimHash = Animator.StringToHash("Speed");
     int isMovingAnimHash = Animator.StringToHash("IsMoving");
     int attackAnimHash = Animator.StringToHash("Attack");
+    int isDeadAnimHash = Animator.StringToHash("IsDead");
     int deadAnimHash = Animator.StringToHash("Dead");
     ZombieState currentState;
     NavMeshAgent agent;
@@ -177,9 +181,10 @@ public class Zombie : Character, IPoolable
         attackDamage = data.attackDamage;
         attackRange = data.attackRange;
         attackRecovery = data.attackRecovery;
-        
+
         agent.speed = walkSpeed;
         agent.stoppingDistance = attackRange > 1.5 ? attackRange - 1 : attackRange * 0.8f;
+        animator.SetBool(isDeadAnimHash, isDead);
     }
     protected override void Update()
     {
@@ -193,8 +198,18 @@ public class Zombie : Character, IPoolable
         viewModel.SetActive(visible);
         currentVelocity = agent.velocity.magnitude;
         animator.SetFloat(speedAnimHash, currentVelocity);
-        if(currentVelocity != 0) animator.SetBool(isMovingAnimHash, true);
+        if (currentVelocity > 0.1f)
+        {
+            animator.SetBool(isMovingAnimHash, true);
+            noiseProgress += currentVelocity * noiseProgressRatio * Time.deltaTime;
+        }
         else animator.SetBool(isMovingAnimHash, false);
+
+        if (noiseProgress >= 1f)
+        {
+            noiseProgress = 0;
+            SoundManager.Instance.PlaySFX(footstepAudio, transform.position);
+        }
     }
 
     public override void TakeDamage(int damageTaken)
@@ -205,6 +220,7 @@ public class Zombie : Character, IPoolable
     {
         base.Dead();
         agent.isStopped = true;
+        animator.SetBool(isDeadAnimHash, isDead);
         animator.SetTrigger(deadAnimHash);
     }
 
@@ -289,7 +305,6 @@ public class Zombie : Character, IPoolable
     }
 
 
-
     private void OnDrawGizmosSelected()
     {
 #if UNITY_EDITOR
@@ -368,6 +383,8 @@ public class Zombie : Character, IPoolable
 
     public void OnPoolDespawn()
     {
+        noiseProgress = 0;
+        isDead = false;
         gameObject.SetActive(false);
     }
 }

@@ -23,6 +23,7 @@ public class PlayerInventory : MonoBehaviour
     private PlayerInputSystem input;
 
     public event Action OnInventoryChanged;
+    public event Action<int> OnSelectedSlotChanged;
 
     public int MaxSlots => maxSlots;
     public int SelectedSlot => selectedSlot;
@@ -57,6 +58,10 @@ public class PlayerInventory : MonoBehaviour
         input = GetComponent<PlayerInputSystem>();
     }
 
+    private void Start()
+    {
+        PlayerInventoryContext.Load(this);
+    }
     private void OnEnable()
     {
         if (input == null)
@@ -83,6 +88,36 @@ public class PlayerInventory : MonoBehaviour
     private void HandleDrop()
     {
         DropSelectedItem();
+    }
+
+    public void LoadInventoryData(
+    IReadOnlyList<ItemInstance> savedItems,
+    int savedSelectedSlot,
+    int savedPistolAmmo,
+    int savedRifleAmmo,
+    int savedSniperAmmo)
+    {
+        // Clear current inventory.
+        items.Clear();
+
+        // Restore saved slots.
+        for (int i = 0; i < maxSlots; i++)
+        {
+            if (savedItems != null && i < savedItems.Count)
+                items.Add(savedItems[i]);
+            else
+                items.Add(null);
+        }
+
+        // Restore selected slot.
+        selectedSlot = Mathf.Clamp(savedSelectedSlot, 0, maxSlots - 1);
+
+        // Restore reserve ammo.
+        pistolAmmo = savedPistolAmmo;
+        rifleAmmo = savedRifleAmmo;
+        sniperAmmo = savedSniperAmmo;
+
+        NotifyInventoryChanged();
     }
 
     // --------------------------------------------------
@@ -254,6 +289,7 @@ public class PlayerInventory : MonoBehaviour
             return true;
 
         selectedSlot = slot;
+        OnSelectedSlotChanged?.Invoke(selectedSlot);
 
         NotifyInventoryChanged();
         return true;

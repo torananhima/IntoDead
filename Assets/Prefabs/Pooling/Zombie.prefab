@@ -29,7 +29,7 @@ Transform:
   m_GameObject: {fileID: 1077463673732597622}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 17.4, y: 1, z: -18.5}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children:
@@ -58,7 +58,7 @@ CapsuleCollider:
   m_Radius: 0.5
   m_Height: 2
   m_Direction: 1
-  m_Center: {x: 0, y: 0, z: 0}
+  m_Center: {x: 0, y: 0.5, z: 0}
 --- !u!114 &3218181701288918702
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -77,10 +77,12 @@ MonoBehaviour:
   _crouchSpeed: 5
   changeSpeedRatio: 5
   movementState: 0
+  bloodParticle: {fileID: 5268788476403798423, guid: f6a64ccf74782474daf109d0c89cce1b, type: 3}
+  hurtbox: {fileID: 6411001173099871404}
   footstepAudio: {fileID: 11400000, guid: 745ce8df8a61e504e94ac7f8282e872e, type: 2}
   hurtAudio: {fileID: 11400000, guid: 4313458f709945d47a1518bd9b4bf54e, type: 2}
   deathAudio: {fileID: 11400000, guid: c0265e3269de0bd40926fbd6dd510942, type: 2}
-  footstepRatio: 1
+  footstepRatio: 5
   isSprinting: 0
   isCrouching: 0
   isDead: 0
@@ -91,6 +93,7 @@ MonoBehaviour:
   visionObstacle:
     serializedVersion: 2
     m_Bits: 128
+  noiseProgressRatio: 0.1
   _roamingDistance: 2
   roamingDelay: {x: 3, y: 7}
   _attackRange: 5

@@ -2,11 +2,14 @@ using System.Collections;
 using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 public class UIManager : MonoBehaviour
 {
     [Header("Player")]
+    [SerializeField] GameObject playerRoot;
     [Header("Status")]
     [SerializeField] Image hpBar_image;
     [SerializeField] Image hpBarFollow_image;
@@ -21,13 +24,15 @@ public class UIManager : MonoBehaviour
     [SerializeField] TMP_Text rifleAmmo_text;
     [SerializeField] TMP_Text sniperAmmo_text;
     [SerializeField] WeaponAmmoUI weaponAmmoUI;
+    private bool ammoUIOnRight;
 
     [Header("Indicator")]
     [SerializeField] InteractIndicator interactIndicator;
     [SerializeField] ItemUsedIndicator itemUsedIndicator;
 
-    private float halfWidthScreen;
-    private float halfHeightScreen;
+    [Header("Screen")]
+    [SerializeField] GameObject winScreen;
+    [SerializeField] GameObject loseScreen;
     public static UIManager instance;
     Player player;
     PlayerInventory playerInventory;
@@ -36,15 +41,15 @@ public class UIManager : MonoBehaviour
     Coroutine HpBarLerp;
     Coroutine WeaponAmmoLerp;
 
-    Color hasItemColor = new Color(1,1,1,1);
-    Color noItemColor = new Color(1,1,1, 0);
     public bool IsAboveHalfScreen(Vector2 screenPos)
     {
-        return screenPos.y >= halfHeightScreen;
+        Vector3 viewportPos = mainCam.ScreenToViewportPoint(screenPos);
+        return viewportPos.y >= 0.5f;
     }
     public bool IsRightHalfScreen(Vector2 screenPos)
     {
-        return screenPos.x >= halfWidthScreen;
+        Vector3 viewportPos = mainCam.ScreenToViewportPoint(screenPos);
+        return viewportPos.x >= 0.5f;
     }
     private void Awake()
     {
@@ -68,13 +73,29 @@ public class UIManager : MonoBehaviour
         player._interact.OnNoInteractableInRange += HideInteractIndicator;
         player._itemHandler.OnWeaponAmmoChange += UpdateWeaponAmmo;
 
-        halfWidthScreen = Screen.width / 2;
-        halfHeightScreen = Screen.height / 2;
+        GameManager.OnWin += ShowWinScreen;
+        GameManager.OnLose += ShowLoseScreen;
+
+        SceneManager.sceneLoaded += OnSceneLoad;
+        Initialize();
+    }
+
+    private void Initialize()
+    {
+        if (instance != this) return;
+        HideWinScreen();
+        HideLoseScreen();
 
         StartCoroutine(DelayInitializeUI());
         HideInteractIndicator();
+
+        OpenUI();
     }
 
+    private void OnSceneLoad(Scene newScene, LoadSceneMode loadSceneMode = LoadSceneMode.Single)
+    {
+        Initialize();
+    }
     IEnumerator DelayInitializeUI()
     {
         yield return null;
@@ -89,6 +110,16 @@ public class UIManager : MonoBehaviour
         player._interact.OnInteractableInRange -= ShowInteractIndicator;
         player._interact.OnNoInteractableInRange -= HideInteractIndicator;
         player._itemHandler.OnWeaponAmmoChange -= UpdateWeaponAmmo;
+        SceneManager.sceneLoaded -= OnSceneLoad;
+    }
+
+    public void OpenUI()
+    {
+        playerRoot.SetActive(true);
+    }
+    public void CloseUI()
+    {
+        playerRoot.SetActive(false);
     }
     public void ChangeInventorySlot()
     {
@@ -160,29 +191,34 @@ public class UIManager : MonoBehaviour
 
     public void UpdateHpBar(float currentHp, float maxHp)
     {
-        hpBar_image.fillAmount = currentHp / maxHp;
-        if(HpBarLerp != null)
-        {
-            StopCoroutine(HpBarLerp);
-            HpBarLerp = null;
-        }
+        float targetFill = maxHp > 0f ? currentHp / maxHp : 0f;
+        targetFill = Mathf.Clamp01(targetFill);
 
-        HpBarLerp = StartCoroutine(FollowHpBar(currentHp, maxHp));
-    }
+        hpBar_image.fillAmount = targetFill;
 
-    IEnumerator FollowHpBar(float currentHp, float maxHp)
-    {
-        float fillAmount = currentHp / maxHp;
-        while (hpBarFollow_image.fillAmount != fillAmount)
-        {
-            hpBarFollow_image.fillAmount = Mathf.Lerp(hpBarFollow_image.fillAmount, fillAmount, Time.deltaTime * barLerpSpeed);
-            yield return null;
-        }
         if (HpBarLerp != null)
         {
             StopCoroutine(HpBarLerp);
             HpBarLerp = null;
         }
+
+        HpBarLerp = StartCoroutine(FollowHpBar(targetFill));
+    }
+
+    IEnumerator FollowHpBar(float targetFill)
+    {
+        while (!Mathf.Approximately(hpBarFollow_image.fillAmount, targetFill))
+        {
+            hpBarFollow_image.fillAmount = Mathf.MoveTowards(
+                hpBarFollow_image.fillAmount,
+                targetFill,
+                barLerpSpeed * Time.deltaTime
+            );
+
+            yield return null;
+        }
+
+        hpBarFollow_image.fillAmount = targetFill;
     }
     public void UpdateStaminaBar(float currentStamina, float maxStamina)
     {
@@ -217,10 +253,17 @@ public class UIManager : MonoBehaviour
     IEnumerator UpdateWeaponAmmo()
     {
         while (true)
-        { 
-            weaponAmmoUI.SetTargetPosition(!IsRightHalfScreen(player._input.MousePos));
+        {
+            UpdateAmmoUISide();
             yield return null;
         }
+    }
+
+    private void UpdateAmmoUISide()
+    {
+        ammoUIOnRight = IsRightHalfScreen(player._input.MousePos);
+
+        weaponAmmoUI.SetTargetPosition(!ammoUIOnRight);
     }
     public void ShowInteractIndicator(Transform interactObject, string actionName)
     {
@@ -241,5 +284,22 @@ public class UIManager : MonoBehaviour
         {
             movementState_image.sprite = newSprite;
         }
+    }
+
+    public void ShowWinScreen()
+    {
+        winScreen.SetActive(true);
+    }
+    public void HideWinScreen()
+    {
+        winScreen.SetActive(false);
+    }
+    public void ShowLoseScreen()
+    {
+        loseScreen.SetActive(true);
+    }
+    public void HideLoseScreen()
+    {
+        loseScreen.SetActive(false);
     }
 }

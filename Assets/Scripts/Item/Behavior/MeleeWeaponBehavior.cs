@@ -21,7 +21,7 @@ public class MeleeWeaponBehavior : IItemBehavior
             return;
 
         direction.Normalize();
-        handler.UpdateMeleeDebug(direction);
+        handler.UpdateMeleeDebug(direction, meleeData);
 
         // Center the attack area in front of the player.
         Vector3 attackCenter = origin + direction * meleeData.attackRange;

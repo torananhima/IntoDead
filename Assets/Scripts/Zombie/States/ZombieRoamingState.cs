@@ -43,31 +43,36 @@ public class ZombieRoamingState : ZombieState
 
     private void SetRandomRoamingDestination()
     {
-        bool noWall = false;
-        Vector3 newRoamingPos = zombie.transform.position;
+        Vector3 origin = zombie.transform.position;
         float distance = zombie.roamingDistance;
-        int attempt = 0;
-        while (!noWall || attempt > 20)
+
+        for (int attempt = 0; attempt < 20; attempt++)
         {
             Vector2 randomPos = Random.insideUnitCircle * distance;
 
-            newRoamingPos.x += randomPos.x;
-            newRoamingPos.z += randomPos.y;
-            if (zombie.IsThereWall(newRoamingPos))
+            Vector3 candidate = origin + new Vector3(
+                randomPos.x,
+                0f,
+                randomPos.y
+            );
+
+            if (zombie.IsThereWall(candidate))
             {
-                newRoamingPos = zombie.transform.position;
+                if (attempt >= 10)
+                    distance *= 0.5f;
+
+                continue;
             }
-            else
+
+            if (NavMesh.SamplePosition(candidate, out NavMeshHit hit, 2f, NavMesh.AllAreas))
             {
-                noWall = true;
+                agent.SetDestination(hit.position);
+                return;
             }
-            attempt++;
-            if(attempt > 10)
-            {
-                distance /= 2;
-            }
+
+            if (attempt >= 10)
+                distance *= 0.5f;
         }
-        agent.SetDestination(newRoamingPos);
     }
 
     private void SetDelay()

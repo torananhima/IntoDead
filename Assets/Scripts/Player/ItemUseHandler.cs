@@ -2,6 +2,7 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using UnityEngine.Windows;
 using static UnityEngine.InputSystem.OnScreen.OnScreenStick;
 
 public class ItemUseHandler : MonoBehaviour
@@ -27,7 +28,7 @@ public class ItemUseHandler : MonoBehaviour
     private Coroutine cooldownRoutine;
     private Coroutine reloadRoutine;
     private Coroutine holdUseRoutine;
-    private bool hasStarted;
+    private bool hasSubInput;
     public Action<int, int> OnWeaponAmmoChange;
     public Transform FirePoint => firePoint != null
         ? firePoint
@@ -47,14 +48,16 @@ public class ItemUseHandler : MonoBehaviour
 
     private void Start()
     {
-        hasStarted = true;
         SubscribeInput();
     }
 
     private void OnEnable()
     {
-        if (hasStarted)
-            SubscribeInput();
+        SubscribeInput();
+        if (player != null && player._input != null)
+        {
+            player._inventory.OnSelectedSlotChanged += HandleSlotChanged;
+        }
     }
 
     private void OnDisable()
@@ -63,6 +66,8 @@ public class ItemUseHandler : MonoBehaviour
         {
             player._input.InputOnUse -= TryUseSelectedItem;
             player._input.InputOnReload -= TryReload;
+
+            player._inventory.OnSelectedSlotChanged -= HandleSlotChanged;
         }
 
         if (cooldownRoutine != null)
@@ -80,9 +85,11 @@ public class ItemUseHandler : MonoBehaviour
 
     private void SubscribeInput()
     {
+        if (hasSubInput) return;
         if (player == null || player._input == null)
             return;
 
+        hasSubInput = true;
         player._input.InputOnUse -= TryUseSelectedItem;
         player._input.InputOnReload -= TryReload;
 
@@ -174,35 +181,56 @@ public class ItemUseHandler : MonoBehaviour
 
         Debug.Log("Reloading...");
 
-        UIManager.instance.ShowItemDelay(weaponData.reloadDuration);
-        yield return new WaitForSeconds(weaponData.reloadDuration);
+        float reloadDuration = weaponData.reloadDuration;
 
-        // Cancel if the player changed their selected weapon.
-        if (inventory.GetSelectedItem() != weapon)
+        UIManager.instance.ShowItemDelay(reloadDuration);
+        SoundManager.Instance.PlaySFX(weaponData.reloadAudio, transform.position);
+
+        while (reloadDuration > 0f)
         {
-            Debug.Log("Reload cancelled.");
-            isReloading = false;
-            reloadRoutine = null;
-            yield break;
+            if (inventory.GetSelectedItem() != weapon)
+            {
+                CancelReload();
+                yield break;
+            }
+
+            reloadDuration -= Time.deltaTime;
+            yield return null;
         }
 
+        if (inventory.GetSelectedItem() != weapon)
+        {
+            CancelReload();
+            yield break;
+        }
         int availableAmmo = inventory.GetAmmo(weaponData.ammoType);
-
         int loadedAmmo = weapon.Reload(availableAmmo);
+
+        isReloading = false;
+        reloadRoutine = null;
 
         if (loadedAmmo > 0)
         {
             inventory.RemoveAmmo(weaponData.ammoType, loadedAmmo);
-            inventory.NotifyInventoryChanged();
 
             Debug.Log($"Reloaded {loadedAmmo} rounds.");
         }
 
         OnWeaponAmmoChange?.Invoke(weapon.CurrentAmmo, weapon.MaxMagazine);
-        isReloading = false;
-        reloadRoutine = null;
     }
 
+    public void CancelReload()
+    {
+        if (isReloading)
+        {
+            if (reloadRoutine != null)
+            {
+                StopCoroutine(reloadRoutine);
+                reloadRoutine = null;
+            }
+            isReloading = false;
+        }
+    }
     private IItemBehavior GetBehavior(ItemData data)
     {
         if (data is HealingItemData)
@@ -222,8 +250,19 @@ public class ItemUseHandler : MonoBehaviour
 
     public Vector3 GetPlayerMouseToward()
     {
-        Vector2 lookPos = new Vector2(player._input.MousePos.x + transform.position.x, player._input.MousePos.y + transform.position.z);
-        return new Vector3(lookPos.x, transform.position.y, lookPos.y);
+        Ray ray = mainCam.ScreenPointToRay(player._input.MousePos);
+
+        Plane groundPlane = new Plane(Vector3.up, Vector3.zero);
+
+        if (groundPlane.Raycast(ray, out float distance))
+        {
+            Vector3 targetPosition = ray.GetPoint(distance);
+            Vector3 direction = targetPosition - transform.position;
+
+            direction.y = 0f;
+            return direction;
+        }
+        return transform.forward.normalized;
     }
 
     public void StartAttackCooldown(float attackCd)
@@ -246,9 +285,13 @@ public class ItemUseHandler : MonoBehaviour
         isOnAttackCooldown = false;
         cooldownRoutine = null;
     }
-    public void UpdateMeleeDebug(Vector3 direction)
+    public void UpdateMeleeDebug(Vector3 direction, MeleeWeaponData meleeData)
     {
         if (meleeAttackDebug != null)
-            meleeAttackDebug.UpdateAttackDirection(direction);
+            meleeAttackDebug.Initialize(direction, meleeData.attackRange, meleeData.hitboxRadius, meleeData.attackAngle);
+    }
+    private void HandleSlotChanged(int slot)
+    {
+        CancelReload();
     }
 }

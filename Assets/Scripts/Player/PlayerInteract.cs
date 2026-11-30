@@ -15,6 +15,8 @@ public class PlayerInteract : MonoBehaviour
 
     public Action<Transform, string> OnInteractableInRange;
     public Action OnNoInteractableInRange;
+    private readonly Collider[] _colliderBuffer = new Collider[20];
+    private readonly HashSet<InteractableObject> _checkedObjects = new();
 
     private void Awake()
     {
@@ -34,50 +36,53 @@ public class PlayerInteract : MonoBehaviour
 
     private void TryInteract()
     {
-        Collider[] colliders = Physics.OverlapSphere(
-            transform.position,
-            interactRange,
-            interactLayer,
-            QueryTriggerInteraction.Collide
-        );
+        int hitCount = Physics.OverlapSphereNonAlloc(
+                transform.position,
+                interactRange,
+                _colliderBuffer,
+                interactLayer,
+                QueryTriggerInteraction.Collide
+            );
 
         InteractableObject closestObj = null;
-        float closestDistance = float.MaxValue;
+        float closestSqrDistance = float.MaxValue;
+        _checkedObjects.Clear();
 
-        HashSet<InteractableObject> checkedObjects = new();
-
-        foreach (Collider collider in colliders)
+        for(int i = 0; i < hitCount; i++)
         {
+            Collider collider = _colliderBuffer[i];
             if (!collider.TryGetComponent(out InteractableObject interactable))
             {
                 interactable = collider.GetComponentInParent<InteractableObject>();
-
-                if (interactable == null)
-                    continue;
-                Vector3 dir = (interactable.transform.position - transform.position).normalized;
-                if(Physics.Raycast(transform.position, dir, interactRange, obstacleLayer))
-                {
-                    continue;
-                }
-                if(interactable.TryGetComponent(out WorldContainer container))
-                {
-                    if (container.IsOpened) continue;
-                }
             }
 
-            if (!checkedObjects.Add(interactable))
-                continue;
+            if (interactable == null) continue;
 
-            float distance = Vector3.Distance(
-                transform.position,
-                collider.ClosestPoint(transform.position)
-            );
+            if (!_checkedObjects.Add(interactable)) continue;
 
-            if (distance < closestDistance)
+            if (interactable.TryGetComponent(out WorldContainer container) && container.IsOpened)
             {
-                closestDistance = distance;
-                closestObj = interactable;
+                continue;
             }
+
+            Vector3 closestPoint = collider.ClosestPoint(transform.position);
+            Vector3 offset = closestPoint - transform.position;
+            float sqrDistance = offset.sqrMagnitude;
+
+            if (sqrDistance >= closestSqrDistance) continue;
+
+            float distance = Mathf.Sqrt(sqrDistance);
+            if (distance > 0.001f) 
+            {
+                Vector3 dir = offset / distance;
+                if (Physics.Raycast(transform.position, dir, distance, obstacleLayer))
+                {
+                    continue;
+                }
+            }
+
+            closestSqrDistance = sqrDistance;
+            closestObj = interactable;
         }
 
         closestInteractable = closestObj;

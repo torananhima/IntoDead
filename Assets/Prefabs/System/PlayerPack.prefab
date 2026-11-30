@@ -149,25 +149,27 @@ MonoBehaviour:
   _crouchSpeed: 5
   changeSpeedRatio: 5
   movementState: 0
+  bloodParticle: {fileID: 5268788476403798423, guid: f6a64ccf74782474daf109d0c89cce1b, type: 3}
+  hurtbox: {fileID: 2223697319779825343}
   footstepAudio: {fileID: 11400000, guid: 06596630e3870d84584df6ecc797fbd0, type: 2}
   hurtAudio: {fileID: 11400000, guid: c917b5c07fdfeee4e8737123ca6e8332, type: 2}
   deathAudio: {fileID: 11400000, guid: f36562eb10361ad4b86a65ed822ffa6e, type: 2}
-  footstepRatio: 1
+  footstepRatio: 2
   isSprinting: 0
   isCrouching: 0
   isDead: 0
-  walkSprite: {fileID: 21300000, guid: b0b13fccedbbc0243acde6180912a042, type: 3}
-  sprintSprite: {fileID: 21300000, guid: e0cd4bae4d3ba9448ae4405c2c6a2ebf, type: 3}
-  crouchSprite: {fileID: 21300000, guid: eec1e2ce573a2614cbf0ced6d609e47b, type: 3}
+  walkSprite: {fileID: 1891113836, guid: 52d82ce7ca39a6b449f7d8ea37dd2f0b, type: 3}
+  sprintSprite: {fileID: -1961324092, guid: 52d82ce7ca39a6b449f7d8ea37dd2f0b, type: 3}
+  crouchSprite: {fileID: 849108724, guid: 443517dfe0661da408d7bec08772d8fa, type: 3}
   maxStamina: 100
   recoveryDelay: 0.5
   staminaRecoveryRate: 20
   sprintDrainRate: 33
   noiseProgressRatio: 0.1
   noiseRangeRatio: 0.2
-  walkMultRatio: 1
-  sprintMultRatio: 1
-  crouchMultRatio: 1
+  walkMultRatio: 2
+  sprintMultRatio: 3
+  crouchMultRatio: 2
 --- !u!114 &5437149738215046243
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -651,7 +653,7 @@ Transform:
   m_GameObject: {fileID: 3894565232417891510}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0, z: 0.49}
+  m_LocalPosition: {x: 0, y: 0, z: -0.27}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
