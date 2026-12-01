@@ -530,7 +530,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::CameraScript
   followObject: {fileID: 1962052486442290738}
-  offset: {x: 0, y: 0, z: 0}
+  offset: {x: 0, y: 30, z: 0}
   camSpeed: 10
 --- !u!1 &2811853392002387803
 GameObject:

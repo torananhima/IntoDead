@@ -20,7 +20,7 @@ public class Character : MonoBehaviour
     protected float currentVelocity;
     [SerializeField] protected MovementType movementState;
     [SerializeField] GameObject bloodParticle;
-    [SerializeField] Hurtbox hurtbox;
+    [SerializeField] protected Hurtbox hurtbox;
 
     [Header("Audio")]
     [SerializeField] protected AudioData footstepAudio;

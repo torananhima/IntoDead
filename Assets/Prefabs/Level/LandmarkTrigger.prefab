@@ -218,6 +218,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::LandmarkTrigger
   isDrawGizmo: 1
   isOnce: 1
+  triggerCol: {fileID: 5704759816966671814}
   enemySpawners:
   - {fileID: 1222773521812234893}
 --- !u!1 &7660503739660330975

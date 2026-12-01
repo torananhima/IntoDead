@@ -378,7 +378,14 @@ public class Zombie : Character, IPoolable
 
     public void OnPoolSpawn()
     {
+
+        if (player == null) player = GameManager.player;
+        if (agent == null) agent = GetComponent<NavMeshAgent>();
+        if (animator == null) animator = GetComponent<Animator>();
+
         gameObject.SetActive(true);
+        if (data) Initilize(data);
+        hurtbox.gameObject.SetActive(true);
     }
 
     public void OnPoolDespawn()

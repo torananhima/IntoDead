@@ -11,7 +11,7 @@ GameObject:
   - component: {fileID: 7802578121966296929}
   - component: {fileID: 6622412285778727108}
   - component: {fileID: 8936126457513960462}
-  - component: {fileID: -1073028331179691235}
+  - component: {fileID: 6449752080412932076}
   m_Layer: 7
   m_Name: Birch Tree_1
   m_TagString: Environment
@@ -91,8 +91,8 @@ MeshRenderer:
   m_SortingOrder: 0
   m_MaskInteraction: 0
   m_AdditionalVertexStreams: {fileID: 0}
---- !u!65 &-1073028331179691235
-BoxCollider:
+--- !u!136 &6449752080412932076
+CapsuleCollider:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
@@ -109,6 +109,8 @@ BoxCollider:
   m_IsTrigger: 0
   m_ProvidesContacts: 0
   m_Enabled: 1
-  serializedVersion: 3
-  m_Size: {x: 0.7639673, y: 1.3771527, z: 0.7639681}
+  serializedVersion: 2
+  m_Radius: 0.23
+  m_Height: 1.3771527
+  m_Direction: 1
   m_Center: {x: 0, y: 0.68857634, z: -0.000000014901161}

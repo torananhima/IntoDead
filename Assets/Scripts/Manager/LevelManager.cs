@@ -4,6 +4,7 @@ using UnityEngine;
 
 public class LevelManager : MonoBehaviour
 {
+    [SerializeField] AudioData bgm;
     List<WorldContainer> containers = new();
     public static LevelManager Instance;
     
@@ -19,6 +20,6 @@ public class LevelManager : MonoBehaviour
 
     private void Start()
     {
-
+        SoundManager.Instance.PlayBGM(bgm);
     }
 }

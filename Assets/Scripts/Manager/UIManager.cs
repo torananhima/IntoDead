@@ -260,7 +260,7 @@ public class UIManager : MonoBehaviour
     {
         ammoUIOnRight = IsRightHalfScreen(player._input.MousePos);
 
-        weaponAmmoUI.SetTargetPosition(!ammoUIOnRight);
+        weaponAmmoUI.SetTargetPosition(ammoUIOnRight);
     }
     public void ShowInteractIndicator(Transform interactObject, string actionName)
     {

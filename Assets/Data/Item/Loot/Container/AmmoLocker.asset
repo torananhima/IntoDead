@@ -13,8 +13,6 @@ MonoBehaviour:
   m_Name: AmmoLocker
   m_EditorClassIdentifier: Assembly-CSharp::ContainerData
   lootEntries:
-  - {fileID: 11400000, guid: 3bf97c94f8800dd4ea762e94e2ee4b8f, type: 2}
-  - {fileID: 11400000, guid: 3bf97c94f8800dd4ea762e94e2ee4b8f, type: 2}
-  - {fileID: 11400000, guid: 3bf97c94f8800dd4ea762e94e2ee4b8f, type: 2}
-  - {fileID: 11400000, guid: 3bf97c94f8800dd4ea762e94e2ee4b8f, type: 2}
-  - {fileID: 11400000, guid: 3bf97c94f8800dd4ea762e94e2ee4b8f, type: 2}
+  - {fileID: 11400000, guid: 00d9a727e13242b428ca0b94d414d731, type: 2}
+  - {fileID: 11400000, guid: 00d9a727e13242b428ca0b94d414d731, type: 2}
+  - {fileID: 11400000, guid: 00d9a727e13242b428ca0b94d414d731, type: 2}

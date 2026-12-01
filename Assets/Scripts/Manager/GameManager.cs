@@ -175,7 +175,7 @@ public class GameManager : MonoBehaviour
 
     public void Restart()
     {
-        StartCoroutine(LoadSceneSequence(SceneManager.GetActiveScene().buildIndex));
+        StartCoroutine(LoadSceneSequence(1));
     }
     public void ReturnToMainMenu()
     {
